@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SUBike - มหาวิทยาลัยศิลปากร</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap');
+
+* { margin:0; padding:0; box-sizing:border-box; }
+html, body { width:100%; font-family:'Kanit',sans-serif; background:#0f1117; color:#fff; }
+
+/* ── PAGE SYSTEM: เฉพาะหน้า active เท่านั้นที่แสดง ── */
+.page { display:none; width:100%; min-height:100vh; flex-direction:column; }
+.page.active { display:flex; animation:fadeUp .4s ease; }
+@keyframes fadeUp { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
+
+:root {
+  --g:#00e676; --g2:#00bcd4; --b:#2196f3;
+  --card:#1a1d2e; --border:rgba(255,255,255,.08); --muted:#8892a4;
+}
+
+/* ══ LOGIN ══ */
+#pg-login {
+  background:linear-gradient(135deg,#0f1117,#1a1d2e,#0d1f3c);
+  align-items:center; justify-content:center;
+  position:relative; overflow:hidden;
+}
+#pg-login::before {
+  content:''; position:absolute; width:500px; height:500px;
+  background:radial-gradient(circle,rgba(0,230,118,.09),transparent 70%);
+  top:-150px; left:-150px;
+}
+#pg-login::after {
+  content:''; position:absolute; width:380px; height:380px;
+  background:radial-gradient(circle,rgba(33,150,243,.08),transparent 70%);
+  bottom:-80px; right:-80px;
+}
+.login-card {
+  position:relative; z-index:1; width:420px; max-width:94vw;
+  background:rgba(26,29,46,.92); backdrop-filter:blur(20px);
+  border:1px solid var(--border); border-radius:24px; padding:48px 40px;
+}
+.login-logo { text-align:center; margin-bottom:32px; }
+.login-logo .logo-icon { font-size:60px; display:block; margin-bottom:8px; }
+.login-logo h1 {
+  font-size:32px; font-weight:700;
+  background:linear-gradient(135deg,var(--g),var(--b));
+  -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+}
+.login-logo p { color:var(--muted); font-size:13px; margin-top:4px; }
+.fgrp { margin-bottom:18px; }
+.fgrp label { display:block; font-size:12px; color:var(--muted); margin-bottom:7px; font-weight:500; }
+.fgrp input {
+  width:100%; background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.1);
+  border-radius:12px; padding:13px 16px; color:#fff; font-size:15px;
+  font-family:'Kanit',sans-serif; outline:none; transition:border-color .3s,box-shadow .3s;
+}
+.fgrp input:focus { border-color:var(--g); box-shadow:0 0 0 3px rgba(0,230,118,.12); }
+.btn-main {
+  width:100%; margin-top:8px;
+  background:linear-gradient(135deg,var(--g),var(--g2));
+  border:none; border-radius:12px; padding:15px;
+  color:#0f1117; font-size:16px; font-weight:700;
+  font-family:'Kanit',sans-serif; cursor:pointer; transition:transform .2s,box-shadow .2s;
+}
+.btn-main:hover { transform:translateY(-2px); box-shadow:0 8px 24px rgba(0,230,118,.3); }
+.login-foot { text-align:center; margin-top:18px; font-size:13px; color:var(--muted); }
+.login-foot a { color:var(--g); text-decoration:none; }
+
+/* ══ NAVBAR ══ */
+.navbar {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:14px 24px; background:rgba(26,29,46,.96); backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--border); position:sticky; top:0; z-index:200;
+  flex-shrink:0;
+}
+.nav-brand { font-size:20px; font-weight:700; background:linear-gradient(135deg,var(--g),var(--b)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+.nav-right { display:flex; align-items:center; gap:10px; font-size:14px; color:var(--muted); }
+.avatar { width:34px; height:34px; border-radius:50%; background:linear-gradient(135deg,var(--g),var(--b)); display:flex; align-items:center; justify-content:center; font-size:15px; font-weight:700; color:#0f1117; }
+.back-btn { background:none; border:1px solid var(--border); border-radius:10px; padding:7px 14px; color:var(--muted); font-family:'Kanit',sans-serif; font-size:13px; cursor:pointer; transition:all .2s; }
+.back-btn:hover { border-color:rgba(255,255,255,.3); color:#fff; }
+
+/* ══ SELECT PAGE ══ */
+#pg-select { background:#0f1117; }
+.page-body { padding:24px; flex:1; overflow-y:auto; }
+.sec-title { font-size:22px; font-weight:600; margin-bottom:6px; }
+.sec-sub { font-size:14px; color:var(--muted); margin-bottom:22px; }
+.tabs { display:flex; gap:10px; margin-bottom:20px; flex-wrap:wrap; }
+.tab { background:rgba(255,255,255,.05); border:1px solid var(--border); border-radius:20px; padding:6px 16px; font-size:13px; color:var(--muted); cursor:pointer; font-family:'Kanit',sans-serif; transition:all .2s; }
+.tab.on, .tab:hover { background:rgba(0,230,118,.12); border-color:var(--g); color:var(--g); }
+.bike-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(270px,1fr)); gap:18px; }
+.bike-card { background:var(--card); border:1px solid var(--border); border-radius:20px; padding:22px; cursor:default; transition:transform .2s,border-color .3s,box-shadow .3s; position:relative; overflow:hidden; }
+.bike-card::before { content:''; position:absolute; top:0; left:0; right:0; height:3px; background:linear-gradient(90deg,var(--g),var(--b)); opacity:0; transition:opacity .3s; }
+.bike-card:hover { transform:translateY(-4px); border-color:rgba(0,230,118,.3); box-shadow:0 12px 32px rgba(0,0,0,.3); }
+.bike-card:hover::before { opacity:1; }
+.card-fix { border-color:rgba(255,193,7,.2) !important; }
+.card-fix::before { background:linear-gradient(90deg,#ffc107,#ff9800) !important; }
+.bk-emoji { font-size:44px; margin-bottom:10px; }
+.bk-name { font-size:17px; font-weight:600; margin-bottom:3px; }
+.bk-id { font-size:12px; color:var(--muted); margin-bottom:10px; }
+.badge { display:inline-flex; align-items:center; gap:6px; border-radius:20px; padding:3px 12px; font-size:12px; font-weight:500; margin-bottom:14px; }
+.badge.ok { background:rgba(0,230,118,.12); color:var(--g); }
+.badge.busy { background:rgba(255,82,82,.12); color:#ff5252; }
+.badge.fix { background:rgba(255,193,7,.12); color:#ffc107; }
+.badge .dot { width:6px; height:6px; border-radius:50%; background:currentColor; animation:pulse 2s infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+.bk-stats { display:flex; gap:14px; }
+.bk-stat { text-align:center; }
+.bk-stat .v { font-size:15px; font-weight:600; }
+.bk-stat .l { font-size:11px; color:var(--muted); }
+.btn-pick { width:100%; margin-top:14px; background:linear-gradient(135deg,var(--g),var(--g2)); border:none; border-radius:10px; padding:11px; color:#0f1117; font-size:14px; font-weight:700; font-family:'Kanit',sans-serif; cursor:pointer; transition:transform .2s,box-shadow .2s; }
+.btn-pick:hover { transform:translateY(-1px); box-shadow:0 6px 20px rgba(0,230,118,.3); }
+.btn-pick:disabled { background:rgba(255,255,255,.08); color:var(--muted); cursor:not-allowed; transform:none; box-shadow:none; }
+
+/* ══ START PAGE ══ */
+#pg-start { background:linear-gradient(135deg,#0f1117,#0d1f3c); }
+.start-body { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:32px 20px; gap:20px; text-align:center; overflow-y:auto; }
+.bike-hero { background:rgba(26,29,46,.85); border:1px solid var(--border); border-radius:22px; padding:28px 44px; display:flex; flex-direction:column; align-items:center; gap:10px; width:100%; max-width:380px; }
+.hero-emoji { font-size:72px; }
+.hero-name { font-size:20px; font-weight:700; }
+.hero-loc { font-size:13px; color:var(--muted); }
+.irow { display:flex; gap:14px; width:100%; max-width:380px; }
+.ibox { flex:1; background:rgba(26,29,46,.85); border:1px solid var(--border); border-radius:14px; padding:14px; text-align:center; }
+.ibox .iv { font-size:19px; font-weight:700; color:var(--g); }
+.ibox .il { font-size:11px; color:var(--muted); margin-top:3px; }
+.rules { background:rgba(26,29,46,.6); border:1px solid var(--border); border-radius:14px; padding:18px; width:100%; max-width:380px; text-align:left; }
+.rules h3 { font-size:13px; font-weight:600; color:var(--muted); margin-bottom:10px; }
+.rule { display:flex; gap:9px; margin-bottom:7px; font-size:13px; color:#ccc; align-items:flex-start; }
+.rule span:first-child { flex-shrink:0; }
+.btn-go { width:100%; max-width:380px; background:linear-gradient(135deg,var(--g),var(--g2)); border:none; border-radius:14px; padding:17px; color:#0f1117; font-size:17px; font-weight:700; font-family:'Kanit',sans-serif; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:9px; transition:transform .2s,box-shadow .2s; }
+.btn-go:hover { transform:translateY(-2px); box-shadow:0 10px 28px rgba(0,230,118,.35); }
+
+/* ══ PAY PAGE ══ */
+#pg-pay { background:#0f1117; }
+.pay-wrap { max-width:500px; margin:0 auto; padding:24px; }
+.pay-head { text-align:center; margin-bottom:28px; }
+.pay-head .ph-icon { font-size:52px; margin-bottom:10px; }
+.timer-box { background:linear-gradient(135deg,rgba(0,230,118,.1),rgba(0,188,212,.1)); border:1px solid rgba(0,230,118,.2); border-radius:18px; padding:22px; text-align:center; margin-bottom:20px; }
+.timer-lbl { font-size:12px; color:var(--muted); margin-bottom:7px; }
+.timer-num { font-size:46px; font-weight:700; color:var(--g); font-variant-numeric:tabular-nums; letter-spacing:2px; }
+.timer-sub { font-size:11px; color:var(--muted); margin-top:3px; }
+.rcpt { background:var(--card); border:1px solid var(--border); border-radius:18px; padding:22px; margin-bottom:18px; }
+.rcpt h3 { font-size:15px; font-weight:600; margin-bottom:14px; padding-bottom:10px; border-bottom:1px solid var(--border); }
+.rrow { display:flex; justify-content:space-between; padding:7px 0; font-size:14px; color:#ccc; }
+.rrow.tot { border-top:1px solid var(--border); margin-top:6px; padding-top:14px; font-size:17px; font-weight:700; color:#fff; }
+.green { color:var(--g); }
+.hdiv { height:1px; background:var(--border); margin:10px 0; }
+.methods { margin-bottom:18px; }
+.methods h3 { font-size:13px; font-weight:600; color:var(--muted); margin-bottom:10px; }
+.mth-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+.mth-btn { background:rgba(255,255,255,.04); border:2px solid transparent; border-radius:12px; padding:13px 8px; cursor:pointer; text-align:center; font-family:'Kanit',sans-serif; color:#fff; transition:all .2s; }
+.mth-btn .mi { font-size:22px; display:block; margin-bottom:5px; }
+.mth-btn .mn { font-size:11px; color:var(--muted); }
+.mth-btn.on { border-color:var(--g); background:rgba(0,230,118,.08); }
+.mth-btn.on .mn { color:var(--g); }
+.btn-pay { width:100%; background:linear-gradient(135deg,var(--g),var(--g2)); border:none; border-radius:14px; padding:15px; color:#0f1117; font-size:16px; font-weight:700; font-family:'Kanit',sans-serif; cursor:pointer; transition:transform .2s,box-shadow .2s; }
+.btn-pay:hover { transform:translateY(-2px); box-shadow:0 8px 24px rgba(0,230,118,.3); }
+
+/* ══ FINISH PAGE ══ */
+#pg-finish { background:linear-gradient(135deg,#0f1117,#0d2600,#0f1117); align-items:center; justify-content:center; }
+.finish-wrap { max-width:460px; width:95%; text-align:center; padding:40px 20px; overflow-y:auto; }
+.ok-ring { width:96px; height:96px; border-radius:50%; background:linear-gradient(135deg,rgba(0,230,118,.18),rgba(0,188,212,.18)); border:2px solid var(--g); display:flex; align-items:center; justify-content:center; font-size:44px; margin:0 auto 22px; animation:popIn .5s cubic-bezier(.34,1.56,.64,1); }
+@keyframes popIn { from{transform:scale(.4);opacity:0} to{transform:scale(1);opacity:1} }
+.fin-title { font-size:26px; font-weight:700; margin-bottom:7px; }
+.fin-sub { font-size:14px; color:var(--muted); margin-bottom:28px; }
+.stats-row { display:flex; gap:12px; margin-bottom:28px; }
+.sbox { flex:1; background:var(--card); border:1px solid var(--border); border-radius:14px; padding:14px 10px; text-align:center; }
+.sbox .sv { font-size:20px; font-weight:700; color:var(--g); }
+.sbox .sl { font-size:11px; color:var(--muted); margin-top:3px; }
+.review-card { background:var(--card); border:1px solid var(--border); border-radius:18px; padding:26px; margin-bottom:20px; }
+.review-card h3 { font-size:15px; font-weight:600; margin-bottom:5px; }
+.review-card p { font-size:13px; color:var(--muted); margin-bottom:18px; }
+.stars { display:flex; gap:8px; justify-content:center; margin-bottom:14px; }
+.star { font-size:38px; cursor:pointer; filter:grayscale(1) brightness(.55); transition:transform .2s,filter .2s; user-select:none; }
+.star:hover, .star.lit { filter:grayscale(0) brightness(1); transform:scale(1.25); }
+.star-lbl { font-size:14px; color:var(--muted); height:22px; margin-bottom:14px; }
+.r-ta { width:100%; height:76px; background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.1); border-radius:12px; padding:11px 14px; color:#fff; font-size:14px; font-family:'Kanit',sans-serif; resize:none; outline:none; transition:border-color .3s; }
+.r-ta:focus { border-color:var(--g); }
+.btn-done { width:100%; background:linear-gradient(135deg,var(--g),var(--g2)); border:none; border-radius:14px; padding:15px; color:#0f1117; font-size:16px; font-weight:700; font-family:'Kanit',sans-serif; cursor:pointer; transition:transform .2s,box-shadow .2s; }
+.btn-done:hover { transform:translateY(-2px); box-shadow:0 8px 24px rgba(0,230,118,.3); }
+
+/* ══ TOAST ══ */
+#toast { position:fixed; bottom:28px; left:50%; transform:translateX(-50%) translateY(90px); background:var(--card); border:1px solid var(--g); border-radius:12px; padding:11px 22px; font-size:14px; display:flex; align-items:center; gap:8px; transition:transform .3s; z-index:9999; white-space:nowrap; }
+#toast.show { transform:translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<!-- ════ PAGE 1: LOGIN ════ -->
+<div id="pg-login" class="page active">
+  <div class="login-card">
+    <div class="login-logo">
+      <span class="logo-icon">⚡🚲</span>
+      <h1>SUBike</h1>
+      <p>จักรยานไฟฟ้า มหาวิทยาลัยศิลปากร</p>
+    </div>
+    <div class="fgrp">
+      <label>อีเมล หรือ รหัสนักศึกษา</label>
+      <input id="li-user" type="text" placeholder="student@su.ac.th" value="student@su.ac.th">
+    </div>
+    <div class="fgrp">
+      <label>รหัสผ่าน</label>
+      <input id="li-pass" type="password" placeholder="••••••••" value="123456">
+    </div>
+    <button class="btn-main" onclick="doLogin()">เข้าสู่ระบบ ⚡</button>
+    <div class="login-foot">ยังไม่มีบัญชี? <a href="#">สมัครด้วยบัตรนักศึกษา</a></div>
+  </div>
+</div>
+
+<!-- ════ PAGE 2: SELECT BIKE ════ -->
+<div id="pg-select" class="page">
+  <div class="navbar">
+    <div class="nav-brand">⚡ SUBike</div>
+    <div class="nav-right">
+      <span id="nav-uname">สวัสดี</span>
+      <div class="avatar" id="nav-av">ส</div>
+    </div>
+  </div>
+  <div class="page-body">
+    <div class="sec-title">เลือกจักรยาน 🚲</div>
+    <div class="sec-sub">📍 มหาวิทยาลัยศิลปากร — พร้อมให้บริการ <span style="color:var(--g)">4 คัน</span></div>
+    <div class="tabs">
+      <button class="tab on" onclick="doFilter(this,'all')">ทั้งหมด</button>
+      <button class="tab" onclick="doFilter(this,'avail')">ว่างอยู่</button>
+      <button class="tab" onclick="doFilter(this,'full')">ชาร์จเต็ม</button>
+      <button class="tab" onclick="doFilter(this,'maintenance')">🔧 ซ่อมอยู่</button>
+    </div>
+    <div class="bike-grid" id="bike-grid"></div>
+  </div>
+</div>
+
+<!-- ════ PAGE 3: START ════ -->
+<div id="pg-start" class="page">
+  <div class="navbar">
+    <button class="back-btn" onclick="goTo('pg-select')">← กลับ</button>
+    <div class="nav-brand">⚡ SUBike</div>
+    <div style="width:70px"></div>
+  </div>
+  <div class="start-body">
+    <div class="bike-hero">
+      <div class="hero-emoji">🚲</div>
+      <div class="hero-name" id="s-name">SUBike SU-001</div>
+      <div class="hero-loc" id="s-loc">📍 มหาวิทยาลัยศิลปากร</div>
+      <div class="badge ok" style="margin-top:4px"><span class="dot"></span> พร้อมใช้งาน</div>
+    </div>
+    <div class="irow">
+      <div class="ibox"><div class="iv" id="s-bat">95%</div><div class="il">🔋 แบตเตอรี่</div></div>
+      <div class="ibox"><div class="iv">฿5</div><div class="il">💰 ต่อกิโลเมตร</div></div>
+      <div class="ibox"><div class="iv" id="s-range">40 km</div><div class="il">🛣️ ระยะทาง</div></div>
+    </div>
+    <div class="rules">
+      <h3>📋 กฎการใช้งาน</h3>
+      <div class="rule"><span>🪖</span><span>สวมหมวกกันน็อกทุกครั้ง</span></div>
+      <div class="rule"><span>🚦</span><span>ปฏิบัติตามกฎจราจรอย่างเคร่งครัด</span></div>
+      <div class="rule"><span>📌</span><span>คืนจักรยานที่สถานีที่กำหนดเท่านั้น</span></div>
+      <div class="rule"><span>⚡</span><span>ห้ามชาร์จแบตเตอรี่เองโดยไม่ได้รับอนุญาต</span></div>
+      <div class="rule"><span>🚫</span><span>จอดไม่ตรงท่ารถ <strong style="color:#ff5252">ปรับ ฿50</strong> หากเครดิตไม่พอจะติดลบ <strong style="color:#ff5252">-฿50</strong></span></div>
+    </div>
+    <button class="btn-go" onclick="startRide()"><span>🔓</span> เริ่มใช้งานเลย!</button>
+  </div>
+</div>
+
+<!-- ════ PAGE 4: PAYMENT ════ -->
+<div id="pg-pay" class="page">
+  <div class="navbar">
+    <div class="nav-brand">⚡ SUBike</div>
+    <div class="nav-right"><span style="color:var(--g)">● กำลังขี่อยู่</span></div>
+  </div>
+  <div class="pay-wrap">
+    <div class="pay-head">
+      <div class="ph-icon">🏁</div>
+      <div class="sec-title">สรุปการเดินทาง</div>
+      <div class="sec-sub" style="margin-bottom:0">ขอบคุณที่ใช้บริการ SUBike</div>
+    </div>
+    <div class="timer-box">
+      <div class="timer-lbl">⏱️ ระยะเวลาที่ใช้</div>
+      <div class="timer-num" id="ride-clock">00:00:00</div>
+      <div class="timer-sub">ชั่วโมง : นาที : วินาที</div>
+    </div>
+    <div class="rcpt">
+      <h3>🧾 ใบเสร็จ</h3>
+      <div class="rrow"><span>จักรยาน</span><span id="p-bike">SUBike SU-001</span></div>
+      <div class="rrow"><span>ระยะเวลา</span><span id="p-dur">0 นาที 0 วินาที</span></div>
+      <div class="rrow"><span>ระยะทาง</span><span id="p-dist">0.00 km</span></div>
+      <div class="rrow"><span>ราคาต่อกิโลเมตร</span><span>฿5.00</span></div>
+      <div class="hdiv"></div>
+      <div class="rrow tot"><span>ยอดรวม</span><span class="green" id="p-total">฿0.00</span></div>
+    </div>
+    <div class="methods">
+      <h3>เลือกวิธีชำระเงิน</h3>
+      <div class="mth-grid">
+        <button class="mth-btn on" onclick="pickMethod(this)"><span class="mi">💳</span><span class="mn">บัตรเครดิต</span></button>
+        <button class="mth-btn" onclick="pickMethod(this)"><span class="mi">📱</span><span class="mn">พร้อมเพย์</span></button>
+        <button class="mth-btn" onclick="pickMethod(this)"><span class="mi">🪙</span><span class="mn">เครดิต</span></button>
+      </div>
+    </div>
+    <button class="btn-pay" onclick="doPay()">ชำระเงิน <span id="p-btn-amt">฿0.00</span> →</button>
+  </div>
+</div>
+
+<!-- ════ PAGE 5: FINISH + REVIEW ════ -->
+<div id="pg-finish" class="page">
+  <div class="finish-wrap">
+    <div class="ok-ring">✅</div>
+    <div class="fin-title">ชำระเงินสำเร็จ! 🎉</div>
+    <div class="fin-sub">ขอบคุณที่ใช้บริการ SUBike<br>มหาวิทยาลัยศิลปากร</div>
+    <div class="stats-row">
+      <div class="sbox"><div class="sv" id="f-time">0:00</div><div class="sl">⏱️ เวลา</div></div>
+      <div class="sbox"><div class="sv" id="f-dist">0.00 km</div><div class="sl">🛣️ ระยะทาง</div></div>
+      <div class="sbox"><div class="sv" id="f-co2">0.00 kg</div><div class="sl">🌿 CO₂ ลด</div></div>
+    </div>
+    <div class="review-card">
+      <h3>ให้คะแนนการเดินทาง ⭐</h3>
+      <p>ประสบการณ์ของคุณเป็นอย่างไรบ้าง?</p>
+      <div class="stars">
+        <span class="star" onclick="rateStar(1)">⭐</span>
+        <span class="star" onclick="rateStar(2)">⭐</span>
+        <span class="star" onclick="rateStar(3)">⭐</span>
+        <span class="star" onclick="rateStar(4)">⭐</span>
+        <span class="star" onclick="rateStar(5)">⭐</span>
+      </div>
+      <div class="star-lbl" id="star-lbl">แตะดาวเพื่อให้คะแนน</div>
+      <textarea class="r-ta" id="r-txt" placeholder="บอกเราเพิ่มเติม... (ไม่บังคับ)"></textarea>
+    </div>
+    <button class="btn-done" onclick="sendReview()">ส่งรีวิวและเสร็จสิ้น 🎊</button>
+  </div>
+</div>
+
+<div id="toast">✅ <span id="toast-msg"></span></div>
+
+<script>
+const BIKES = [
+  { id:'SU-001', name:'SUBike', emoji:'🚲', bat:95, range:40, status:'available', station:'หน้าคณะจิตรกรรม' },
+  { id:'SU-002', name:'SUBike', emoji:'🚲', bat:72, range:30, status:'available', station:'หน้าหอสมุดกลาง' },
+  { id:'SU-003', name:'SUBike', emoji:'🚲', bat:87, range:35, status:'available', station:'หน้าโรงอาหาร' },
+  { id:'SU-004', name:'SUBike', emoji:'🚲', bat:61, range:25, status:'available', station:'หน้าคณะสถาปัตย์' },
+  { id:'SU-005', name:'SUBike', emoji:'🚲', bat:100, range:50, status:'busy',        station:'หน้าหอพักนักศึกษา' },
+  { id:'SU-006', name:'SUBike', emoji:'🚲', bat:43,  range:18, status:'busy',         station:'ประตูทางเข้าหลัก' },
+  { id:'SU-007', name:'SUBike', emoji:'🚲', bat:0,   range:0,  status:'maintenance',  station:'ศูนย์ซ่อมบำรุง' },
+  { id:'SU-008', name:'SUBike', emoji:'🚲', bat:15,  range:0,  status:'maintenance',  station:'ศูนย์ซ่อมบำรุง' },
+];
+const STARLBL = ['','😕 แย่มาก','😐 พอใช้','🙂 ดี','😊 ดีมาก','🤩 ยอดเยี่ยม!'];
+
+let picked=null, timer=null, secs=0, myRating=0;
+
+/* ── NAVIGATE ── */
+function goTo(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+/* ── TOAST ── */
+function toast(msg) {
+  document.getElementById('toast-msg').textContent = msg;
+  const el = document.getElementById('toast');
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2600);
+}
+
+/* ── LOGIN ── */
+function doLogin() {
+  const u = document.getElementById('li-user').value.trim();
+  const p = document.getElementById('li-pass').value.trim();
+  if (!u || !p) { toast('กรุณากรอกข้อมูลให้ครบ'); return; }
+  const name = u.split('@')[0];
+  document.getElementById('nav-uname').textContent = 'สวัสดี, ' + name;
+  document.getElementById('nav-av').textContent = name.charAt(0).toUpperCase();
+  toast('เข้าสู่ระบบสำเร็จ! ยินดีต้อนรับ 🎉');
+  setTimeout(() => { renderBikes('all'); goTo('pg-select'); }, 800);
+}
+
+/* ── RENDER BIKES ── */
+function renderBikes(f) {
+  let list = f==='avail' ? BIKES.filter(b=>b.status==='available')
+           : f==='full'  ? BIKES.filter(b=>b.bat>=80 && b.status==='available')
+           : BIKES;
+  const availCount = BIKES.filter(b=>b.status==='available').length;
+  document.querySelector('#pg-select .sec-sub').innerHTML =
+    `📍 มหาวิทยาลัยศิลปากร — พร้อมให้บริการ <span style="color:var(--g)">${availCount} คัน</span>`;
+
+  document.getElementById('bike-grid').innerHTML = list.map(b => {
+    const ok   = b.status==='available';
+    const fix  = b.status==='maintenance';
+    const busy = b.status==='busy';
+    const badgeCls  = ok ? 'ok' : fix ? 'fix' : 'busy';
+    const badgeTxt  = ok ? 'ว่างอยู่' : fix ? '🔧 กำลังซ่อม' : 'กำลังใช้งาน';
+    const batColor  = b.bat >= 60 ? 'var(--g)' : b.bat >= 30 ? '#ffc107' : '#ff5252';
+    return `<div class="bike-card ${fix ? 'card-fix' : ''}">
+      <div class="bk-emoji" style="${fix ? 'filter:grayscale(.7)opacity(.6)' : ''}">${b.emoji}</div>
+      <div class="bk-name">${b.name}</div>
+      <div class="bk-id">${b.id} · ${b.station}</div>
+      <div class="badge ${badgeCls}"><span class="dot"></span>${badgeTxt}</div>
+      <div class="bk-stats">
+        <div class="bk-stat"><div class="v" style="color:${batColor}">${b.bat}%</div><div class="l">🔋 แบต</div></div>
+        <div class="bk-stat"><div class="v">${fix ? '—' : b.range+' km'}</div><div class="l">🛣️ ระยะ</div></div>
+        <div class="bk-stat"><div class="v">${fix ? '—' : '฿5'}</div><div class="l">💰 /กม.</div></div>
+      </div>
+      <button class="btn-pick" ${!ok ? 'disabled' : ''} onclick="pickBike('${b.id}')">
+        ${ok ? '✅ เลือกคันนี้' : fix ? '🔧 กำลังซ่อมปรับปรุง' : '🔴 ไม่ว่าง'}
+      </button>
+    </div>`;
+  }).join('');
+}
+
+function doFilter(el, f) {
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));
+  el.classList.add('on');
+  if (f === 'maintenance') {
+    const list = BIKES.filter(b => b.status === 'maintenance');
+    document.getElementById('bike-grid').innerHTML = list.map(b => `
+      <div class="bike-card card-fix">
+        <div class="bk-emoji" style="filter:grayscale(.7);opacity:.6">${b.emoji}</div>
+        <div class="bk-name">${b.name}</div>
+        <div class="bk-id">${b.id} · ${b.station}</div>
+        <div class="badge fix"><span class="dot"></span>🔧 กำลังซ่อม</div>
+        <div class="bk-stats">
+          <div class="bk-stat"><div class="v" style="color:#ffc107">${b.bat}%</div><div class="l">🔋 แบต</div></div>
+          <div class="bk-stat"><div class="v">—</div><div class="l">🛣️ ระยะ</div></div>
+          <div class="bk-stat"><div class="v">—</div><div class="l">💰 /กม.</div></div>
+        </div>
+        <button class="btn-pick" disabled>🔧 กำลังซ่อมปรับปรุง</button>
+      </div>`).join('');
+  } else {
+    renderBikes(f);
+  }
+}
+
+/* ── PICK BIKE ── */
+function pickBike(id) {
+  picked = BIKES.find(b=>b.id===id);
+  document.getElementById('s-name').textContent  = picked.name + ' ' + picked.id;
+  document.getElementById('s-loc').textContent   = '📍 ' + picked.station;
+  document.getElementById('s-bat').textContent   = picked.bat + '%';
+  document.getElementById('s-range').textContent = picked.range + ' km';
+  goTo('pg-start');
+}
+
+/* ── START RIDE ── */
+function startRide() {
+  secs = 0;
+  clearInterval(timer);
+  updateClock();
+  goTo('pg-pay');
+  timer = setInterval(() => { secs++; updateClock(); }, 1000);
+  toast('เริ่มการเดินทางแล้ว ขับขี่ปลอดภัย! 🚲');
+}
+
+function updateClock() {
+  const h=Math.floor(secs/3600), m=Math.floor((secs%3600)/60), s=secs%60;
+  const z=n=>String(n).padStart(2,'0');
+  document.getElementById('ride-clock').textContent = `${z(h)}:${z(m)}:${z(s)}`;
+  const dist  = ((secs/60)*0.3).toFixed(2);
+  const total = (parseFloat(dist)*5).toFixed(2);
+  if(picked) document.getElementById('p-bike').textContent = picked.name+' '+picked.id;
+  document.getElementById('p-dur').textContent   = `${m} นาที ${s} วินาที`;
+  document.getElementById('p-dist').textContent  = dist+' km';
+  document.getElementById('p-total').textContent = '฿'+total;
+  document.getElementById('p-btn-amt').textContent = '฿'+total;
+}
+
+/* ── PAYMENT ── */
+function pickMethod(el) {
+  document.querySelectorAll('.mth-btn').forEach(b=>b.classList.remove('on'));
+  el.classList.add('on');
+}
+function doPay() {
+  clearInterval(timer);
+  const m=Math.floor(secs/60), s=secs%60;
+  const dist=(( secs/60)*0.3).toFixed(2);
+  document.getElementById('f-time').textContent = `${m}:${String(s).padStart(2,'0')}`;
+  document.getElementById('f-dist').textContent = dist+' km';
+  document.getElementById('f-co2').textContent  = (parseFloat(dist)*0.15).toFixed(2)+' kg';
+  toast('กำลังดำเนินการชำระเงิน...');
+  setTimeout(() => { goTo('pg-finish'); toast('ชำระเงินสำเร็จ! ✅'); }, 1200);
+}
+
+/* ── REVIEW ── */
+function rateStar(n) {
+  myRating=n;
+  document.querySelectorAll('.star').forEach((s,i)=>s.classList.toggle('lit',i<n));
+  document.getElementById('star-lbl').textContent = STARLBL[n];
+}
+function sendReview() {
+  if(!myRating) { toast('กรุณาให้คะแนนก่อนนะ ⭐'); return; }
+  toast(`ส่งรีวิว ${myRating} ดาวสำเร็จ! ขอบคุณมาก 🙏`);
+  setTimeout(() => {
+    myRating=0; picked=null; secs=0;
+    document.getElementById('r-txt').value='';
+    document.getElementById('star-lbl').textContent='แตะดาวเพื่อให้คะแนน';
+    document.querySelectorAll('.star').forEach(s=>s.classList.remove('lit'));
+    document.getElementById('ride-clock').textContent='00:00:00';
+    renderBikes('all');
+    goTo('pg-select');
+  }, 1800);
+}
+</script>
+</body>
+</html>
